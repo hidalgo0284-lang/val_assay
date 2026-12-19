@@ -1,0 +1,11 @@
+LOGO CORPORATIVO
+================
+Coloca aquí el logo oficial de la empresa con uno de estos nombres:
+
+    logo.png   (recomendado, fondo transparente, ~400 x 160 px)
+    logo.svg
+    logo.jpg
+
+SIVMCP lo mostrará automáticamente en la esquina superior derecha.
+El archivo está excluido de Git (.gitignore) para que el logo oficial
+se gestione según las políticas de marca de la empresa.
