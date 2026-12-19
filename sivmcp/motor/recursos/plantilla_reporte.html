@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITULO__</title>
+<!--__CHARTJS__-->
+<style>
+:root{
+  color-scheme: light;
+  --page:#f3f5f8; --surface:#ffffff; --surface-2:#f7f9fb; --ink:#14202e; --ink-2:#5b6676; --line:#e3e8ee; --grid:#e7e7e7;
+  --brand:#0b2a4a; --brand-2:#123d69; --accent:#257de0; --on-brand:#ffffff; --on-brand-2:#b9c9dc;
+  --good:#0aac23; --good-ink:#006c10; --good-bg:#e3f4e6;
+  --warn:#fbb315; --warn-ink:#8a5a00; --warn-bg:#fff2d6;
+  --serious:#f18a59; --serious-ink:#9a3f12; --serious-bg:#fde6da;
+  --crit:#dc3c3d; --crit-ink:#a32021; --crit-bg:#fbe1e1;
+  --info-bg:#e6eef8; --info-ink:#1b4d86;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --pend:#9aa6b2;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --page:#0b0b0b; --surface:#191919; --surface-2:#202326; --ink:#efefef; --ink-2:#9c9c9c; --line:#2d3136; --grid:#303030;
+    --brand:#0f2740; --brand-2:#173a5e; --accent:#338ced; --on-brand-2:#9fb3c9;
+    --good-ink:#5fd673; --good-bg:#12301a; --warn-ink:#fbc858; --warn-bg:#33280c;
+    --serious-ink:#f5a77f; --serious-bg:#3a2318; --crit-ink:#f08585; --crit-bg:#3b1a1a; --info-bg:#162638; --info-ink:#8fbaf0;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --pend:#5c6670;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0b0b0b; --surface:#191919; --surface-2:#202326; --ink:#efefef; --ink-2:#9c9c9c; --line:#2d3136; --grid:#303030;
+  --brand:#0f2740; --brand-2:#173a5e; --accent:#338ced; --on-brand-2:#9fb3c9;
+  --good-ink:#5fd673; --good-bg:#12301a; --warn-ink:#fbc858; --warn-bg:#33280c;
+  --serious-ink:#f5a77f; --serious-bg:#3a2318; --crit-ink:#f08585; --crit-bg:#3b1a1a; --info-bg:#162638; --info-ink:#8fbaf0;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --pend:#5c6670;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+header.top{background:linear-gradient(120deg,var(--brand),var(--brand-2));color:var(--on-brand);padding:28px 0 92px}
+.top .row{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-brand-2);font-weight:600}
+h1{font-size:28px;line-height:1.2;margin:6px 0 6px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--on-brand-2);font-size:14px}
+.meta{display:grid;grid-template-columns:auto auto;gap:4px 14px;font-size:12.5px;color:var(--on-brand-2)}
+.meta b{color:var(--on-brand);font-weight:600}
+.verdict{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:12.5px;letter-spacing:.04em;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}
+.verdict i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.toolbar{display:flex;gap:8px;margin-top:10px}
+.btn{font:inherit;font-size:12.5px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.top .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+.btn:hover{border-color:var(--accent)}
+main{margin-top:-64px;padding-bottom:40px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;box-shadow:0 1px 2px rgba(10,30,60,.06),0 8px 24px rgba(10,30,60,.06);position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--k,var(--accent))}
+.kpi .l{font-size:11.5px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.kpi .v{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12px;color:var(--ink-2);margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--good-bg);color:var(--good-ink)} .pill.err{background:var(--crit-bg);color:var(--crit-ink)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink)} .pill.ser{background:var(--serious-bg);color:var(--serious-ink)} .pill.info{background:var(--info-bg);color:var(--info-ink)}
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:18px;display:flex;gap:16px;align-items:flex-start}
+.summary .ic{flex:0 0 38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:18px}
+.summary h3{margin:0 0 4px;font-size:15px}
+.summary p{margin:0;color:var(--ink-2)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:15px;margin:0;font-weight:650}
+.card .cap{font-size:12.5px;color:var(--ink-2);margin:2px 0 12px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.chart{position:relative;height:270px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2);margin-bottom:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+select,input[type=search]{font:inherit;font-size:12.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);max-width:100%}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 12px;overflow-x:auto}
+.tab{font:inherit;font-size:13px;font-weight:600;padding:9px 14px;border:0;background:none;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tab .n{font-size:11px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:6px;color:var(--ink-2)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.filters .grow{flex:1 1 220px}
+.filters input{width:100%}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:560px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-weight:650;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--ink)}
+td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.wrap{white-space:normal;min-width:340px}
+tr:hover td{background:var(--surface-2)}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;color:var(--ink-2);gap:8px;flex-wrap:wrap}
+.empty{padding:36px;text-align:center;color:var(--ink-2)}
+.empty b{display:block;color:var(--good-ink);font-size:15px;margin-bottom:4px}
+.method{font-size:12.5px;color:var(--ink-2);columns:2;column-gap:32px}
+.method p{margin:0 0 8px;break-inside:avoid}
+.method b{color:var(--ink)}
+.eyebrow-in{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:2px}
+.h3{font-size:13.5px;font-weight:650;margin:18px 0 8px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 4px}
+.mini > div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-left:4px solid var(--k,var(--accent))}
+.mini .l{font-size:11px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.mini .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.mini .d{font-size:12px;color:var(--ink-2)}
+.pf-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:18px;margin-top:8px}
+@media (max-width:1100px){.mini{grid-template-columns:repeat(2,1fr)}.pf-grid{grid-template-columns:1fr}}
+footer{font-size:12px;color:var(--ink-2);text-align:center;padding:24px 0 36px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.c4,.c5,.c6,.c7,.c8{grid-column:span 12}.method{columns:1}}
+@media (max-width:600px){.wrap{padding:0 16px}.kpis{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}.kpi .v{font-size:24px}header.top{padding-bottom:84px}}
+@media print{header.top{padding-bottom:24px;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{margin-top:12px}.toolbar,.filters,.pager{display:none}.tbl{max-height:none}.card,.kpi{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div class="eyebrow">Geología de Recursos · QA/QC de Base de Datos</div>
+        <h1>Validación de leyes de laboratorio vs. Assay_KPDI_Integral</h1>
+        <div class="sub">Método MA405 (Cu · Ag · Mo · As · Zn) y sobrelímites MA402 · cruce por PELIM y código de muestra</div>
+        <div class="verdict" id="verdict"><i></i><span></span></div>
+      </div>
+      <div>
+        <div class="meta" id="meta"></div>
+        <div class="toolbar">
+          <button class="btn" id="theme">Modo oscuro / claro</button>
+          <button class="btn" onclick="window.print()">Imprimir / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpis"></section>
+  <section class="summary" id="summary"></section>
+
+  <section class="grid">
+    <div class="card c4">
+      <h2>Estado de las muestras</h2>
+      <div class="cap">Resultado consolidado por muestra (5 elementos + PELIM)</div>
+      <div class="legend" id="lg-estado"></div>
+      <div class="chart"><canvas id="ch-estado"></canvas></div>
+    </div>
+    <div class="card c8">
+      <h2>Conformidad por certificado (PELIM)</h2>
+      <div class="cap">Muestras conformes vs. con observación en cada lote de laboratorio</div>
+      <div class="legend" id="lg-pelim"></div>
+      <div style="max-height:560px;overflow-y:auto"><div class="chart"><canvas id="ch-pelim"></canvas></div></div>
+    </div>
+    <div class="card c6">
+      <h2>Validación de leyes por elemento · MA405</h2>
+      <div class="cap">Valores comparados (muestra × elemento) según resultado</div>
+      <div class="legend" id="lg-el"></div>
+      <div class="chart"><canvas id="ch-el"></canvas></div>
+    </div>
+    <div class="card c6">
+      <h2>Sobrelímites re-ensayados · MA402</h2>
+      <div class="cap">Resultados &gt; límite superior MA405 y su registro en el maestro</div>
+      <div class="legend" id="lg-sl"></div>
+      <div class="chart"><canvas id="ch-sl"></canvas></div>
+    </div>
+    <div class="card c12">
+      <div class="hdr">
+        <div>
+          <h2>Correlación certificado vs. maestro</h2>
+          <div class="cap">Valor esperado según certificado (eje X) contra valor cargado en BATCH LAB (eje Y). Escala logarítmica; la diagonal es la igualdad 1:1.</div>
+        </div>
+        <select id="sel-el" aria-label="Elemento"></select>
+      </div>
+      <div class="legend" id="lg-sc"></div>
+      <div class="chart" style="height:340px"><canvas id="ch-sc"></canvas></div>
+    </div>
+    <div class="card c12">
+      <h2>Duplicados por código de muestra (columna A)</h2>
+      <div class="cap">Un mismo resultado puede venir en varios CSV (formatos, Subjob, sub-trabajos, re-envíos). El duplicado se define por el código de muestra, no por el nombre del archivo.</div>
+      <div class="tbl" id="tbl-rep" style="max-height:360px"></div>
+    </div>
+    <div class="card c12">
+      <h2>Control de certificados PELIM</h2>
+      <div class="cap">Coincidencia del nombre de archivo con la columna S de BATCH LAB y cobertura de muestras</div>
+      <div class="tbl" id="tbl-pelim"></div>
+    </div>
+    <div class="card c12">
+      <div class="hdr">
+        <div><h2>Detalle de validación</h2><div class="cap">Filtre, ordene (clic en encabezado) y exporte a CSV la vista actual</div></div>
+        <button class="btn" id="export">Exportar vista a CSV</button>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="filters" id="filters"></div>
+      <div class="tbl" id="tbl"></div>
+      <div class="pager" id="pager"></div>
+    </div>
+    <div class="card c12" id="pf">
+      <div class="eyebrow-in">Paso final</div>
+      <h2>¿Qué información del maestro falta validar?</h2>
+      <div class="cap">Cobertura de BATCH LAB frente a los certificados cargados y control de metadatos (DispatchNo, fechas y proyecto)</div>
+      <div class="mini" id="pf-kpis"></div>
+      <div class="pf-grid">
+        <div>
+          <h3 class="h3">Cobertura por tipo de muestra (Qc) · % de filas</h3>
+          <div class="legend" id="lg-cov"></div>
+          <div class="chart" style="height:300px"><canvas id="ch-cov"></canvas></div>
+        </div>
+        <div>
+          <h3 class="h3">Estado de las filas del maestro</h3>
+          <div class="tbl" id="tbl-covres" style="max-height:340px"></div>
+        </div>
+      </div>
+      <h3 class="h3">PELIM registrados en el maestro sin certificado cargado</h3>
+      <div class="tbl" id="tbl-covpel" style="max-height:320px"></div>
+      <h3 class="h3">Metadatos del certificado con diferencias</h3>
+      <div class="tbl" id="tbl-meta" style="max-height:260px"></div>
+      <h3 class="h3">Muestras pendientes de resultados de laboratorio (por batch y sondaje)</h3>
+      <div class="tbl" id="tbl-pend" style="max-height:360px"></div>
+    </div>
+    <div class="card c12">
+      <h2>Criterios de validación</h2>
+      <div class="method" id="method"></div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+
+<script>
+const D = /*__DATA__*/null;
+const $ = s => document.querySelector(s);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (n, d=0) => Number(n).toLocaleString('es-PE', {minimumFractionDigits:d, maximumFractionDigits:d});
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function pillFor(v){
+  const s = String(v).toUpperCase();
+  if (!s) return '';
+  if (s === 'OK' || s === 'SÍ' || s === 'VALIDADA' || s.includes('APLICADO CORRECTAMENTE')) return 'ok';
+  if (/SIN CERTIFICADO|LEYES SIN PELIM/.test(s)) return 'err';
+  if (/PENDIENTE DE RESULTADOS/.test(s)) return 'info';
+  if (/CRÍTICA|DISCREPANCIA|NO APLICADO|NO ENCONTRADA|DIFERENTE|ERROR|DIFIERE|VACÍO|INEXISTENTE/.test(s) || s === 'NO') return 'err';
+  if (/^ALTA$/.test(s)) return 'ser';
+  if (/ALERTA|SIN |OBSERVADO|MEDIA|EXCLUIDO|AUSENTE/.test(s)) return 'warn';
+  if (/BAJA|INFO|REEMPLAZADO|COPIA IDÉNTICA|RE-ENTREGA/.test(s)) return 'info';
+  return '';
+}
+const ICON = {ok:'✓', err:'✕', warn:'!', ser:'!', info:'i'};
+const pill = v => { const c = pillFor(v); return c ? `<span class="pill ${c}">${ICON[c]} ${esc(v)}</span>` : esc(v); };
+
+/* ---------- Header / KPIs ---------- */
+const K = D.kpi, M = D.meta;
+$('#meta').innerHTML = [
+  ['Fecha de emisión', M.fecha], ['Archivo maestro', M.maestro], ['Hoja', M.hoja],
+  ['Certificados', `${K.archivos}${K.excluidos ? ` (${K.excluidos} excluido)` : ''}`], ['Elaborado por', M.autor]
+].map(([a,b]) => `<span>${a}</span><b>${esc(b)}</b>`).join('');
+
+const errores = K.discrepancias + K.no_encontradas + K.sl_error + K.criticos;
+const vState = errores ? ['crit','CON ERRORES · REQUIERE CORRECCIÓN'] : (K.hallazgos ? ['warn','VALIDADA CON OBSERVACIONES'] : ['good','BASE DE DATOS VALIDADA · 100 % CONFORME']);
+$('#verdict i').style.background = css('--' + vState[0]);
+$('#verdict span').textContent = vState[1];
+
+const kp = [
+  ['Muestras validadas', fmt(K.muestras_unicas ?? K.muestras), `códigos únicos · ${fmt(K.muestras)} registros · ${fmt(K.valores)} leyes`, '--accent'],
+  ['Coincidencia PELIM', fmt(K.pct_pelim, K.pct_pelim % 1 ? 2 : 0) + ' %', `${K.pelim_validos}/${K.archivos - K.excluidos} PELIM en col. S`, K.pct_pelim === 100 ? '--good' : '--crit'],
+  ['Muestras conformes', fmt(K.pct_muestras_ok, K.pct_muestras_ok % 1 ? 2 : 0) + ' %', `${fmt(K.muestras_ok)} de ${fmt(K.muestras)}`, K.pct_muestras_ok === 100 ? '--good' : '--warn'],
+  ['Discrepancias de ley', fmt(K.discrepancias), `${fmt(K.muestras_con_disc)} muestras afectadas`, K.discrepancias ? '--crit' : '--good'],
+  ['Sobrelímites MA402', `${fmt(K.sl_ok)}/${fmt(K.sobrelimites)}`, K.sl_error ? `${K.sl_error} mal aplicados` : 'correctamente aplicados', K.sl_error ? '--crit' : '--good'],
+  ['Muestras repetidas (col. A)', fmt(K.rep_codigos ?? 0), (K.rep_codigos ? `${fmt(K.rep_distintos)} con resultados distintos · ${fmt(K.rep_identicos)} idénticas` : 'ningún código repetido'), K.rep_distintos ? '--serious' : '--good'],
+];
+$('#kpis').innerHTML = kp.map(([l,v,d,c]) => `<div class="kpi" style="--k:var(${c})"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+
+const okAll = !K.hallazgos;
+const partes = [];
+partes.push(`Se validaron <b>${fmt(K.muestras)}</b> muestras de <b>${K.archivos - K.excluidos}</b> certificados de laboratorio contra la hoja BATCH LAB, con <b>${fmt(K.valores)}</b> leyes comparadas.`);
+partes.push(K.no_encontradas ? `${K.no_encontradas} muestra(s) no existen en la columna K del maestro.` : 'Todas las muestras existen en el maestro (col. K).');
+partes.push(K.discrepancias ? `Se detectaron <b>${K.discrepancias}</b> discrepancias de ley en ${K.muestras_con_disc} muestras.` : 'No se encontraron discrepancias de ley MA405.');
+partes.push(K.sobrelimites ? `${K.sl_ok} de ${K.sobrelimites} sobrelímites fueron reemplazados correctamente por el re-ensaye MA402.` : 'No se reportaron sobrelímites.');
+if (K.rep_codigos) partes.push(`<b>${fmt(K.rep_codigos)}</b> códigos de muestra se repiten en 2 o más CSV: ${fmt(K.rep_identicos)} con resultados idénticos y <b>${fmt(K.rep_distintos)}</b> con resultados distintos${K.rep_conflictos ? ` (${fmt(K.rep_conflictos)} en conflicto)` : ''}.`);
+if (K.duplicados) partes.push(`${K.duplicados} otros casos de duplicidad (archivo / PELIM / maestro).`);
+if (K.cov) partes.push(`<b>Paso final:</b> ${fmt(K.cov.pct_leyes_validadas, 2)} % de las filas con leyes del maestro quedaron validadas; ${K.cov.pelim_sin_cert ? `faltan cargar <b>${K.cov.pelim_sin_cert}</b> certificados PELIM (${fmt(K.cov.muestras_sin_cert)} muestras)` : 'todos los PELIM del maestro tienen certificado cargado'} y ${fmt(K.cov.pendientes_lab)} filas siguen pendientes de resultados de laboratorio.`);
+if (K.ausentes) partes.push(`${K.ausentes} muestra(s) asignadas a los PELIM cargados no figuran en los certificados.`);
+const sCls = errores ? 'crit' : (K.hallazgos ? 'warn' : 'good');
+$('#summary').innerHTML = `<div class="ic" style="background:var(--${sCls === 'good' ? 'good-bg' : sCls === 'warn' ? 'warn-bg' : 'crit-bg'});color:var(--${sCls === 'good' ? 'good-ink' : sCls === 'warn' ? 'warn-ink' : 'crit-ink'})">${okAll ? '✓' : '!'}</div>
+<div><h3>Conclusión de la validación</h3><p>${partes.join(' ')}</p></div>`;
+
+/* ---------- Charts ---------- */
+let charts = [];
+function legend(el, items){ $(el).innerHTML = items.map(([n,c]) => `<span><i style="background:${c}"></i>${n}</span>`).join(''); }
+function baseOpts(){
+  const ink2 = css('--ink-2'), grid = css('--grid');
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 12; Chart.defaults.color = ink2;
+  return {responsive:true, maintainAspectRatio:false, animation:{duration:500},
+    plugins:{legend:{display:false}, tooltip:{backgroundColor:css('--surface'), titleColor:css('--ink'), bodyColor:css('--ink'), borderColor:css('--line'), borderWidth:1, padding:10, boxPadding:4, usePointStyle:true}},
+    scales:{x:{grid:{color:grid, drawTicks:false}, border:{display:false}, ticks:{padding:6}}, y:{grid:{color:grid, drawTicks:false}, border:{display:false}, ticks:{padding:6}}}};
+}
+function draw(){
+  charts.forEach(c => c.destroy()); charts = [];
+  const surf = css('--surface');
+  const C = {ok:css('--good'), warn:css('--warn'), ser:css('--serious'), crit:css('--crit'), s1:css('--s1'), s2:css('--s2'), s3:css('--s3'), ink2:css('--ink-2')};
+
+  // 1. Doughnut estado
+  const est = D.estados, labs = ['OK','ALERTA','DISCREPANCIA','PELIM DIFERENTE','NO ENCONTRADA'];
+  const names = ['Conforme','Con alerta','Con discrepancia','PELIM diferente','No encontrada'];
+  const cols = [C.ok, C.warn, C.crit, C.ser, '#8a1c1d'];
+  const idx = labs.map((l,i) => i).filter(i => est[labs[i]] > 0);
+  legend('#lg-estado', idx.map(i => [`${names[i]} · ${fmt(est[labs[i]])}`, cols[i]]));
+  const o1 = baseOpts(); delete o1.scales;
+  o1.cutout = '68%';
+  o1.plugins.tooltip.callbacks = {label: c => ` ${c.label}: ${fmt(c.raw)} (${fmt(100*c.raw/K.muestras,1)} %)`};
+  charts.push(new Chart($('#ch-estado'), {type:'doughnut', data:{labels:idx.map(i=>names[i]), datasets:[{data:idx.map(i=>est[labs[i]]), backgroundColor:idx.map(i=>cols[i]), borderColor:surf, borderWidth:2, hoverOffset:6}]}, options:o1,
+    plugins:[{id:'center', afterDraw(ch){const {ctx, chartArea:a} = ch; const x=(a.left+a.right)/2, y=(a.top+a.bottom)/2; ctx.save(); ctx.textAlign='center'; ctx.fillStyle=css('--ink'); ctx.font='700 26px '+Chart.defaults.font.family; ctx.fillText(fmt(K.pct_muestras_ok, K.pct_muestras_ok%1?1:0)+' %', x, y+4); ctx.font='12px '+Chart.defaults.font.family; ctx.fillStyle=C.ink2; ctx.fillText('conformes', x, y+22); ctx.restore();}}]}));
+
+  // 2. Por PELIM
+  legend('#lg-pelim', [['Conformes', C.ok], ['Con observación', C.crit]]);
+  const P = D.por_pelim, o2 = baseOpts();
+  $('#ch-pelim').parentNode.style.height = Math.max(270, P.length * 24 + 50) + 'px';
+  o2.indexAxis = 'y'; o2.scales.x.stacked = o2.scales.y.stacked = true; o2.scales.y.grid.display = false;
+  o2.plugins.tooltip.callbacks = {afterTitle: it => { const p = P[it[0].dataIndex]; return `${p.proyecto} · coincidencia PELIM ${fmt(p.pct, p.pct%1?2:0)} %`; }};
+  charts.push(new Chart($('#ch-pelim'), {type:'bar', data:{labels:P.map(p=>p.pelim), datasets:[
+    {label:'Conformes', data:P.map(p=>p.ok), backgroundColor:C.ok, borderRadius:4, borderSkipped:false, borderColor:surf, borderWidth:{right:2}, maxBarThickness:34},
+    {label:'Con observación', data:P.map(p=>p.obs), backgroundColor:C.crit, borderRadius:4, borderSkipped:false, maxBarThickness:34}]}, options:o2}));
+
+  // 3. Por elemento
+  legend('#lg-el', [['Conforme', C.ok], ['Alerta', C.warn], ['Discrepancia', C.crit]]);
+  const E = D.por_el, o3 = baseOpts(); o3.scales.x.stacked = o3.scales.y.stacked = true; o3.scales.x.grid.display = false;
+  o3.plugins.tooltip.callbacks = {afterBody: it => { const e = E[it[0].dataIndex]; return `Conformidad: ${fmt(100*e.ok/Math.max(e.n,1),2)} %`; }};
+  charts.push(new Chart($('#ch-el'), {type:'bar', data:{labels:E.map(e=>`${e.el} (${D.unidades[e.el]})`), datasets:[
+    {label:'Conforme', data:E.map(e=>e.ok), backgroundColor:C.ok, borderRadius:4, borderSkipped:false, maxBarThickness:46},
+    {label:'Alerta', data:E.map(e=>e.alert), backgroundColor:C.warn, borderRadius:4, borderSkipped:false, maxBarThickness:46},
+    {label:'Discrepancia', data:E.map(e=>e.disc), backgroundColor:C.crit, borderRadius:4, borderSkipped:false, maxBarThickness:46}]}, options:o3}));
+
+  // 4. Sobrelímites
+  legend('#lg-sl', [['MA402 aplicado correctamente', C.ok], ['Con error / sin re-ensaye', C.crit]]);
+  const o4 = baseOpts(); o4.scales.x.stacked = o4.scales.y.stacked = true; o4.scales.x.grid.display = false; o4.scales.y.ticks.precision = 0;
+  charts.push(new Chart($('#ch-sl'), {type:'bar', data:{labels:E.map(e=>e.el), datasets:[
+    {label:'Aplicado correctamente', data:E.map(e=>e.sl_ok), backgroundColor:C.ok, borderRadius:4, borderSkipped:false, maxBarThickness:46},
+    {label:'Con error', data:E.map(e=>e.sl_err), backgroundColor:C.crit, borderRadius:4, borderSkipped:false, maxBarThickness:46}]}, options:o4}));
+  drawScatter();
+  drawCov(C, surf);
+}
+function drawCov(C, surf){
+  if (!D.cov_qc || !D.cov_qc.rows.length) return;
+  const T = D.cov_qc, qcs = T.rows.map(r => r[0]);
+  const COL = {'VALIDADA':C.ok, 'VALIDADA CON OTRO PELIM':C.warn, 'AUSENTE EN SU CERTIFICADO':C.ser, 'PELIM SIN CERTIFICADO CARGADO':C.crit,
+               'PELIM SIN LEYES':C.warn, 'LEYES SIN PELIM':'#8a1c1d', 'PENDIENTE DE RESULTADOS':css('--pend'), 'SIN CÓDIGO DE MUESTRA':C.ink2};
+  const NAME = {'VALIDADA':'Validada','VALIDADA CON OTRO PELIM':'Validada con otro PELIM','AUSENTE EN SU CERTIFICADO':'Ausente en su certificado',
+                'PELIM SIN CERTIFICADO CARGADO':'PELIM sin certificado','PELIM SIN LEYES':'PELIM sin leyes','LEYES SIN PELIM':'Leyes sin PELIM',
+                'PENDIENTE DE RESULTADOS':'Pendiente de laboratorio','SIN CÓDIGO DE MUESTRA':'Sin código'};
+  const est = T.cols.slice(1);
+  legend('#lg-cov', est.map(e => [NAME[e] || e, COL[e] || C.ink2]));
+  const tot = T.rows.map(r => r.slice(1).reduce((a,b)=>a+b,0));
+  const o = baseOpts(); o.indexAxis = 'y'; o.scales.x.stacked = o.scales.y.stacked = true; o.scales.y.grid.display = false;
+  o.scales.x.max = 100; o.scales.x.ticks.callback = v => v + ' %';
+  o.plugins.tooltip.callbacks = {label: it => ` ${it.dataset.label}: ${fmt(T.rows[it.dataIndex][it.datasetIndex+1])} filas (${fmt(it.raw,1)} %)`,
+                                 footer: it => `Total ${fmt(tot[it[0].dataIndex])} filas`};
+  charts.push(new Chart($('#ch-cov'), {type:'bar', data:{labels:qcs, datasets: est.map((e,j) => ({label:NAME[e]||e, data:T.rows.map((r,i) => 100*r[j+1]/Math.max(tot[i],1)),
+    backgroundColor:COL[e]||C.ink2, borderColor:surf, borderWidth:{right:2}, borderSkipped:false, borderRadius:3, maxBarThickness:26}))}, options:o}));
+}
+function drawScatter(){
+  const i = charts.findIndex(c => c.canvas.id === 'ch-sc'); if (i >= 0) { charts[i].destroy(); charts.splice(i,1); }
+  const el = $('#sel-el').value, pts = D.scatter[el] || [], u = D.unidades[el];
+  const okP = pts.filter(p => p[3] === 'OK'), bad = pts.filter(p => p[3] !== 'OK');
+  const vals = pts.flatMap(p => [p[0], p[1]]).filter(v => v > 0);
+  const lo = vals.length ? Math.min(...vals) * 0.7 : 0.0001, hi = vals.length ? Math.max(...vals) * 1.4 : 1;
+  const C = {ok:css('--s1'), bad:css('--crit')};
+  legend('#lg-sc', [[`Conforme · ${fmt(okP.length)}`, C.ok], [`Con observación · ${fmt(bad.length)}`, C.bad], ['Línea 1:1', css('--ink-2')]]);
+  const o = baseOpts();
+  o.scales.x.type = o.scales.y.type = 'logarithmic';
+  o.scales.x.min = o.scales.y.min = lo; o.scales.x.max = o.scales.y.max = hi;
+  o.scales.x.title = {display:true, text:`Certificado (${u})`}; o.scales.y.title = {display:true, text:`Maestro BATCH LAB (${u})`};
+  const tk = v => { const l = Math.log10(v); return Math.abs(l - Math.round(l)) < 1e-6 ? Number(v.toPrecision(1)).toString() : ''; };
+  o.scales.x.ticks.callback = o.scales.y.ticks.callback = tk; o.scales.x.ticks.maxRotation = 0; o.scales.x.ticks.autoSkip = false; o.scales.y.ticks.autoSkip = false;
+  o.plugins.tooltip.filter = it => it.datasetIndex < 2;
+  o.plugins.tooltip.callbacks = {title: it => `Muestra ${it[0].raw.m}`, label: it => [` Certificado: ${it.raw.x} ${u}`, ` Maestro: ${it.raw.y} ${u}`, ` Estado: ${it.raw.s}`]};
+  const map = a => a.map(p => ({x:Math.max(p[0], lo), y:Math.max(p[1], lo), m:p[2], s:p[3]}));
+  charts.push(new Chart($('#ch-sc'), {type:'scatter', data:{datasets:[
+    {data:map(okP), backgroundColor:C.ok + 'b3', borderColor:css('--surface'), borderWidth:1, pointRadius:4, pointHoverRadius:7, pointHitRadius:8},
+    {data:map(bad), backgroundColor:C.bad, borderColor:css('--surface'), borderWidth:1.5, pointRadius:6, pointHoverRadius:8, pointHitRadius:10},
+    {type:'line', data:[{x:lo,y:lo},{x:hi,y:hi}], borderColor:css('--ink-2'), borderWidth:1.5, borderDash:[5,4], pointRadius:0}]}, options:o}));
+}
+$('#sel-el').innerHTML = D.por_el.map(e => `<option value="${e.el}">${e.el} (${D.unidades[e.el]})</option>`).join('');
+$('#sel-el').addEventListener('change', drawScatter);
+
+/* ---------- Tables ---------- */
+function staticTable(sel, t){
+  if (!t.rows.length){ $(sel).innerHTML = '<div class="empty">Sin registros</div>'; return; }
+  $(sel).innerHTML = `<table><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+    t.rows.map(r => `<tr>${r.map((v,j) => `<td${/Observ|Descripción|Acción|Sondajes/.test(t.cols[j]) ? ' class="wrap"' : ''}>${/Estado|Existe/.test(t.cols[j]) ? pill(v) : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+staticTable('#tbl-pelim', D.tablas.pelim);
+if (D.tablas.rep_resumen) staticTable('#tbl-rep', D.tablas.rep_resumen);
+if (K.cov && D.tablas.cov_resumen){
+  const c = K.cov;
+  $('#pf-kpis').innerHTML = [
+    ['Filas con leyes validadas', fmt(c.pct_leyes_validadas, 2) + ' %', `${fmt(c.filas_validadas)} de ${fmt(c.filas_con_leyes)} con leyes`, c.pct_leyes_validadas >= 99.99 ? '--good' : '--warn'],
+    ['PELIM sin certificado', fmt(c.pelim_sin_cert), `${fmt(c.muestras_sin_cert)} muestras sin validar`, c.pelim_sin_cert ? '--crit' : '--good'],
+    ['Pendientes de laboratorio', fmt(c.pendientes_lab), `${fmt(100*c.pendientes_lab/Math.max(c.filas_maestro,1),1)} % de ${fmt(c.filas_maestro)} filas del maestro`, '--pend'],
+    ['Metadatos observados', fmt(c.metadatos_obs), c.metadatos_obs ? `muestras en ${c.pelim_metadatos_obs} PELIM` : 'DispatchNo, fechas y proyecto OK', c.metadatos_obs ? '--warn' : '--good'],
+  ].map(([l,v,d,k]) => `<div style="--k:var(${k})"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+  staticTable('#tbl-covres', D.tablas.cov_resumen);
+  staticTable('#tbl-covpel', D.tablas.cov_pelim);
+  staticTable('#tbl-meta', D.tablas.meta_obs);
+  staticTable('#tbl-pend', D.tablas.cov_pend);
+} else { $('#pf').style.display = 'none'; }
+
+const TABS0 = [
+  {id:'hallazgos', n:'Hallazgos', f:['Severidad','Tipo','PELIM','Elemento'], empty:'Sin hallazgos: todas las leyes coinciden con el certificado.'},
+  {id:'muestras', n:'Muestras validadas', f:['PELIM archivo','Estado muestra','Estado PELIM'], empty:'Sin muestras.'},
+  {id:'sobrelim', n:'Sobrelímites MA402', f:['PELIM','Elemento','Estado','Conforme'], empty:'No se reportaron sobrelímites.'},
+  {id:'duplicados', n:'Duplicados', f:['Tipo de duplicado'], empty:'No se detectaron duplicados de información.'},
+  {id:'faltantes', n:'Ausentes en CSV', f:['PELIM'], empty:'Todas las muestras del maestro figuran en los certificados.'},
+  {id:'rep_muestras', n:'Muestras repetidas (col. A)', f:['Clasificación','Severidad','Resultados idénticos','PELIM'], empty:'Ningún código de muestra se repite entre CSV.'},
+];
+const TABS = TABS0.filter(t => D.tablas[t.id]);
+let cur = TABS[0], page = 0, sortCol = -1, sortDir = 1, view = [];
+const PS = 25;
+$('#tabs').innerHTML = TABS.map(t => `<button class="tab" data-id="${t.id}">${t.n}<span class="n">${fmt(D.tablas[t.id].rows.length)}</span></button>`).join('');
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => setTab(b.dataset.id));
+function setTab(id){
+  cur = TABS.find(t => t.id === id); page = 0; sortCol = -1;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  const t = D.tablas[id];
+  $('#filters').innerHTML = `<div class="grow"><input type="search" id="q" placeholder="Buscar muestra, PELIM, detalle…"></div>` +
+    cur.f.filter(c => t.cols.includes(c)).map(c => { const j = t.cols.indexOf(c); const u = [...new Set(t.rows.map(r => r[j]))].filter(v => v !== '').sort();
+      return `<select data-j="${j}" aria-label="${esc(c)}"><option value="">${esc(c)}: todos</option>${u.map(v => `<option>${esc(v)}</option>`).join('')}</select>`; }).join('');
+  $('#q').oninput = () => { page = 0; render(); };
+  document.querySelectorAll('#filters select').forEach(s => s.onchange = () => { page = 0; render(); });
+  render();
+}
+function render(){
+  const t = D.tablas[cur.id], q = ($('#q')?.value || '').toLowerCase();
+  const fs = [...document.querySelectorAll('#filters select')].map(s => [+s.dataset.j, s.value]).filter(x => x[1] !== '');
+  view = t.rows.filter(r => fs.every(([j,v]) => String(r[j]) === v) && (!q || r.some(x => String(x).toLowerCase().includes(q))));
+  if (sortCol >= 0) view.sort((a,b) => { const x=a[sortCol], y=b[sortCol]; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'es', {numeric:true})) * sortDir; });
+  if (!t.rows.length){ $('#tbl').innerHTML = `<div class="empty"><b>✓ Conforme</b>${cur.empty}</div>`; $('#pager').innerHTML = ''; return; }
+  const pages = Math.max(1, Math.ceil(view.length / PS)); page = Math.min(page, pages - 1);
+  const rows = view.slice(page * PS, page * PS + PS);
+  $('#tbl').innerHTML = `<table><thead><tr>${t.cols.map((c,j) => `<th data-j="${j}">${esc(c)}${sortCol===j ? (sortDir>0?' ▲':' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r => `<tr>${r.map((v,j) => { const c = t.cols[j]; return `<td${/Detalle|Observ|Ubicación/.test(c) ? ' class="wrap"' : ''}>${/Estado|Severidad|Conforme/.test(c) ? pill(v) : esc(v)}</td>`; }).join('')}</tr>`).join('') ||
+    `<tr><td colspan="${t.cols.length}" class="empty">Sin coincidencias para el filtro</td></tr>`}</tbody></table>`;
+  document.querySelectorAll('#tbl th').forEach(h => h.onclick = () => { const j = +h.dataset.j; sortDir = sortCol === j ? -sortDir : 1; sortCol = j; render(); });
+  $('#pager').innerHTML = `<span>${fmt(view.length)} de ${fmt(t.rows.length)} registros</span><span><button class="btn" id="pv" ${page?'':'disabled'}>‹ Anterior</button> Página ${page+1} de ${pages} <button class="btn" id="nx" ${page<pages-1?'':'disabled'}>Siguiente ›</button></span>`;
+  $('#pv').onclick = () => { page--; render(); }; $('#nx').onclick = () => { page++; render(); };
+}
+$('#export').onclick = () => {
+  const t = D.tablas[cur.id];
+  const q = v => `"${String(v).replace(/"/g,'""')}"`;
+  const csv = '\ufeff' + [t.cols.map(q).join(';'), ...view.map(r => r.map(q).join(';'))].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  a.download = `${cur.id}_${M.sello}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+setTab('hallazgos');
+
+$('#method').innerHTML = [
+  ['Validación PELIM', 'El nombre base de cada CSV (sin extensión) identifica el certificado; se extrae el código PELIM###### y se verifica en la columna S de BATCH LAB y contra el encabezado interno del CSV.'],
+  ['Cruce de muestras', 'El código de muestra (columna A del CSV) se busca en la columna K (Codigo_Lab). Solo se validan muestras del cliente; réplicas, splits, estándares y blancos internos del laboratorio se contabilizan aparte.'],
+  ['Leyes MA405', 'Coinciden si la diferencia absoluta es ≤ ½ unidad del último decimal informado por el laboratorio (0.0005 % para 3 decimales; 0.00005 % para 4).'],
+  ['Bajo límite de detección', `Un resultado “&lt;LD” debe estar cargado como LD × ${M.factor_bajo_ld} (p.ej. Cu <0.001 → 0.0005 %).`],
+  ['Sobrelímites MA402', 'Todo resultado “&gt;LS” de MA405 debe reemplazarse por el re-ensaye MA402. Si el maestro conserva el límite (1.000 %) se reporta como crítico; si no existe re-ensaye se emite alerta.'],
+  ['Paso final · cobertura', 'Cada fila de BATCH LAB se clasifica: validada contra su certificado, PELIM registrado sin certificado cargado, ausente en su certificado, leyes sin PELIM o pendiente de resultados (sin PELIM ni leyes). Además se comparan DispatchNo, fechas de recepción/finalización y proyecto con el encabezado del CSV.'],
+  ['Duplicados por código de muestra', 'El criterio principal no es el nombre del archivo sino el código de muestra (columna A) repetido en dos o más CSV. Se comparan sus leyes MA405/MA402 y se clasifica: copia idéntica del mismo PELIM, re-entrega idéntica en sub-trabajo, re-ensaye con resultado distinto o conflicto; además se indica qué versión está cargada en el maestro.'],
+  ['Otros duplicados', 'Se reportan muestras repetidas en un mismo CSV, muestras presentes en varios certificados, PELIM cargados más de una vez (se excluyen del cruce) y códigos repetidos en la columna K del maestro.'],
+].map(([a,b]) => `<p><b>${a}.</b> ${b}</p>`).join('');
+$('#foot').textContent = `${M.titulo} · ${M.fecha} · Generado automáticamente desde Google Colab`;
+
+/* ---------- Theme ---------- */
+$('#theme').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark'; draw();
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+if (window.Chart) draw(); else document.querySelectorAll('.chart').forEach(c => c.innerHTML = '<div class="empty">Gráficos no disponibles sin conexión a internet</div>');
+</script>
+</body>
+</html>
