@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# PyInstaller
+build/
+dist/
+
+# Datos de la empresa: NO versionar
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.zip
+Salidas/
+csv_acumulados/
+
+# Logo corporativo (se agrega localmente)
+sivmcp/ui/assets/logo.*
+
+# IDE / SO
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

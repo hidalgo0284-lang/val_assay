@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sivmcp"
+version = "1.0.0"
+description = "SIVMCP · Sistema Integrado de Validación QA/QC de ensayes (MA405/MA402) – Minera Chinalco Perú"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.0", "numpy>=1.24", "openpyxl>=3.1", "xlrd>=2.0.1", "pywebview>=5.1"]
+
+[project.scripts]
+sivmcp-cli = "sivmcp.cli:main"
+
+[project.gui-scripts]
+sivmcp = "sivmcp.app:main"
+
+[tool.setuptools.packages.find]
+include = ["sivmcp*"]
+
+[tool.setuptools.package-data]
+sivmcp = ["ui/*", "ui/assets/*", "motor/recursos/*"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]
+testpaths = ["tests"]
